@@ -117,6 +117,27 @@ describe('OpIterator', () => {
     });
   });
 
+  describe('peekText', () => {
+    it('returns the whole text initially', () => {
+      const iter = new OpIterator([{ insert: 'hello' }]);
+      expect(iter.peekText()).toBe('hello');
+    });
+
+    it('returns only what is left after a partial consume', () => {
+      const iter = new OpIterator([{ insert: 'hello' }]);
+      iter.next(2);
+      expect(iter.peekText()).toBe('llo');
+    });
+
+    it('returns undefined for an embed, a retain and an exhausted iterator', () => {
+      expect(new OpIterator([{ insert: { image: 'url' } }]).peekText()).toBeUndefined();
+      expect(new OpIterator([{ retain: 3 }]).peekText()).toBeUndefined();
+      const iter = new OpIterator([{ insert: 'hi' }]);
+      iter.next();
+      expect(iter.peekText()).toBeUndefined();
+    });
+  });
+
   describe('peekLength', () => {
     it('returns full length initially', () => {
       const iter = new OpIterator([{ insert: 'hello' }]);

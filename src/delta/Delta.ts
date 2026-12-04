@@ -288,14 +288,14 @@ export class Delta {
         return;
       }
 
-      const op = iter.peek();
-      if (!isTextInsert(op)) {
+      // Only what is left of the op: a part of it may be consumed already (a line ended in it)
+      const text = iter.peekText();
+      if (text === undefined) {
         // Embed - add to current line
         line.push(iter.next());
         continue;
       }
 
-      const text = op.insert;
       const nlIndex = text.indexOf(newline, 0);
 
       if (nlIndex < 0) {

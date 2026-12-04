@@ -92,6 +92,19 @@ export class OpIterator {
   }
 
   /**
+   * Text left in the current operation, from the current offset on.
+   * `undefined` when the current operation is not a text insert.
+   * (`peek()` returns the whole operation, whatever part of it was consumed already.)
+   */
+  peekText(): string | undefined {
+    const op = this.ops[this.index];
+    if (!op || !isInsert(op) || typeof op.insert !== 'string') {
+      return undefined;
+    }
+    return op.insert.substring(this.offset);
+  }
+
+  /**
    * Get remaining length of current operation
    */
   peekLength(): number {

@@ -373,6 +373,33 @@ describe('Delta', () => {
       });
       expect(lines).toEqual(['hello']);
     });
+
+    it('splits one insert with a blank line and longer lines after it', () => {
+      const delta = new Delta().insert('ab\n\ncdefghij klm\n');
+      const lines: string[] = [];
+      delta.eachLine((line) => {
+        lines.push(line.ops.map(getInsertText).join(''));
+      });
+      expect(lines).toEqual(['ab', '', 'cdefghij klm']);
+    });
+
+    it('splits one insert of lines of different length', () => {
+      const delta = new Delta().insert('a\nbbbb\ncc\nddddddd\n');
+      const lines: string[] = [];
+      delta.eachLine((line) => {
+        lines.push(line.ops.map(getInsertText).join(''));
+      });
+      expect(lines).toEqual(['a', 'bbbb', 'cc', 'ddddddd']);
+    });
+
+    it('keeps the text after the last newline of an insert', () => {
+      const delta = new Delta().insert('a\n\nrest of the line');
+      const lines: string[] = [];
+      delta.eachLine((line) => {
+        lines.push(line.ops.map(getInsertText).join(''));
+      });
+      expect(lines).toEqual(['a', '', 'rest of the line']);
+    });
   });
 
   describe('iteration methods', () => {
