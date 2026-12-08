@@ -114,8 +114,11 @@ export function transformPosition(delta: Delta, index: number, priority: boolean
       // If priority is false, cursor moves after insert
       if (position < index || !priority) {
         index += insertLength;
+        position += insertLength;
+        continue;
       }
-      continue;
+      // The cursor stays before the insert: everything after it is after the cursor too
+      break;
     }
 
     if (opType === 'delete') {

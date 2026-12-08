@@ -255,4 +255,20 @@ describe('transformPosition', () => {
     // cursor at 10: +2 (insert) = 12, then -2 (delete at pos 5) if cursor > 5
     expect(transformPosition(delta, 10, false)).toBe(10);
   });
+
+  it('should not count an insert into a delete after it', () => {
+    // A block replaced whole: the insert comes before the delete
+    const delta = new Delta().retain(7).insert('X'.repeat(22)).delete(37);
+    expect(transformPosition(delta, 27, false)).toBe(29);
+    expect(transformPosition(delta, 27, true)).toBe(29);
+    expect(transformPosition(delta, 44, false)).toBe(29);
+    expect(transformPosition(delta, 50, false)).toBe(35);
+  });
+
+  it('should keep the cursor before an insert at it with a delete after', () => {
+    const delta = new Delta().retain(7).insert('XX').delete(3);
+    expect(transformPosition(delta, 7, true)).toBe(7);
+    expect(transformPosition(delta, 7, false)).toBe(9);
+    expect(transformPosition(delta, 8, true)).toBe(9);
+  });
 });

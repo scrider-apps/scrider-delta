@@ -3,7 +3,7 @@
  * Core Delta class and OT operations
  */
 
-export const VERSION = '1.1.3';
+export const VERSION = '1.1.4';
 
 // Core Delta class
 export { Delta } from './delta/Delta';
