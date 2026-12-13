@@ -6,10 +6,14 @@ import type { AttributeMap } from './Op';
  * Compose two attribute maps
  * b overwrites a, null values remove keys
  * Returns undefined if result is empty
+ *
+ * `keepNull` — the result applies to a retain, not to inserted content: a null of b stays
+ * in it, it still has to remove the attribute from the document the retain applies to.
  */
 export function compose(
   a: AttributeMap | undefined,
   b: AttributeMap | undefined,
+  keepNull = false,
 ): AttributeMap | undefined {
   // If b is undefined, return a (or undefined if a is also undefined)
   if (b === undefined) {
@@ -20,7 +24,7 @@ export function compose(
   if (a === undefined) {
     const result: AttributeMap = {};
     for (const key of Object.keys(b)) {
-      if (b[key] !== null) {
+      if (b[key] !== null || keepNull) {
         result[key] = deepClone(b[key]);
       }
     }
@@ -30,7 +34,7 @@ export function compose(
   // Merge a and b
   const result: AttributeMap = deepClone(a);
   for (const key of Object.keys(b)) {
-    if (b[key] === null) {
+    if (b[key] === null && !keepNull) {
       delete result[key];
     } else {
       result[key] = deepClone(b[key]);

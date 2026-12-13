@@ -102,8 +102,34 @@ describe('compose', () => {
       const b = new Delta().retain(5, { bold: null });
       const result = compose(a, b);
 
-      // bold: null removes the attribute, result is plain retain (chopped)
-      expect(result.ops).toEqual([]);
+      // The removal stays: the document the retain applies to may have bold of its own
+      expect(result.ops).toEqual([{ retain: 5, attributes: { bold: null } }]);
+    });
+
+    it('should keep a removal of b over a plain retain of a', () => {
+      const a = new Delta().retain(5);
+      const b = new Delta().retain(5, { header: null });
+
+      expect(compose(a, b).ops).toEqual([{ retain: 5, attributes: { header: null } }]);
+    });
+
+    it('should drop a removal of b over an insert of a', () => {
+      const a = new Delta().insert('Hello', { bold: true });
+      const b = new Delta().retain(5, { bold: null });
+
+      expect(compose(a, b).ops).toEqual([{ insert: 'Hello' }]);
+    });
+
+    it('should compose inverses into one that removes a format the first change added', () => {
+      const doc = new Delta().insert('Title and text\n');
+      const first = new Delta().retain(5).delete(9).retain(1, { header: 1 });
+      const afterFirst = doc.compose(first);
+      const second = new Delta().retain(6).insert('More\n');
+      const afterSecond = afterFirst.compose(second);
+
+      const undo = second.invert(afterFirst).compose(first.invert(doc));
+
+      expect(afterSecond.compose(undo).ops).toEqual(doc.ops);
     });
 
     it('should compose insert with attributes + retain with attributes', () => {

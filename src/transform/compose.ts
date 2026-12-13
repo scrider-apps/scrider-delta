@@ -48,8 +48,8 @@ export function compose(a: Delta, b: Delta): Delta {
       let newOp: Op;
 
       if (isRetain(opA)) {
-        // retain + retain = retain with merged attributes
-        const attrs = composeAttributes(opA.attributes, opB.attributes);
+        // retain + retain = retain with merged attributes; a removal (null) of B stays a removal
+        const attrs = composeAttributes(opA.attributes, opB.attributes, true);
         newOp = attrs ? { retain: length, attributes: attrs } : { retain: length };
       } else if (isInsert(opA)) {
         // insert + retain = insert with merged attributes

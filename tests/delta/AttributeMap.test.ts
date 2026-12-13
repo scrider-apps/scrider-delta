@@ -45,6 +45,14 @@ describe('AttributeMap', () => {
       expect(compose({ bold: true }, { bold: null })).toBeUndefined();
     });
 
+    it('keeps null values of b with keepNull', () => {
+      expect(compose(undefined, { bold: null }, true)).toEqual({ bold: null });
+      expect(compose({ bold: true, italic: true }, { bold: null }, true)).toEqual({
+        bold: null,
+        italic: true,
+      });
+    });
+
     it('deeply clones values', () => {
       const a = { nested: { value: 1 } };
       const result = compose(a, undefined)!;
